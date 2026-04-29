@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommentTree</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+    <header class="header">
+        <div class="header-left">
+            <span class="logo">Хабр</span>
+            <span class="logo-sub">/ комментарии</span>
+            <span class="header-meta" id="header-meta"></span>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="поиск по комментариям..." autocomplete="off">
+            <button id="search-btn">найти</button>
+            <button id="search-clear" class="hidden">сбросить</button>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <button class="nav-btn active" data-sort="created_at_desc">новые</button>
+        <button class="nav-btn" data-sort="created_at_asc">старые</button>
+        <div class="pagination" id="pagination"></div>
+    </nav>
+
+    <main class="main">
+        <div id="tree-container" class="tree-container"></div>
+
+        <div class="compose">
+            <div class="compose-label">оставить комментарий</div>
+            <input type="text" id="root-author" placeholder="ваш логин" maxlength="100">
+            <textarea id="root-content" placeholder="текст комментария..." rows="4" maxlength="10000"></textarea>
+            <button id="root-submit" class="btn-primary">опубликовать</button>
+        </div>
+    </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

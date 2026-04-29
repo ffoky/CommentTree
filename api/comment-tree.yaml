@@ -1,0 +1,220 @@
+openapi: "3.0.3"
+
+info:
+  title: CommentTree API
+  version: "1.0.0"
+
+paths:
+  /comments:
+    post:
+      operationId: createComment
+      summary: Создать комментарий
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommentRequest"
+      responses:
+        "201":
+          description: Создан
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    get:
+      operationId: getSubtree
+      summary: Получить поддерево комментариев
+      parameters:
+        - name: parent
+          in: query
+          required: false
+          description: ID корневого комментария. Если не указан — возвращаются корневые комментарии.
+          schema:
+            type: integer
+            format: int64
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+        - name: sort
+          in: query
+          required: false
+          description: "Сортировка корневых комментариев: created_at_desc (по умолчанию) или created_at_asc"
+          schema:
+            type: string
+            enum: [created_at_desc, created_at_asc]
+            default: created_at_desc
+      responses:
+        "200":
+          description: Список комментариев
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubtreeResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /comments/{id}:
+    delete:
+      operationId: deleteComment
+      summary: Удалить комментарий и всё поддерево
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "204":
+          description: Удалено
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /comments/search:
+    get:
+      operationId: searchComments
+      summary: Полнотекстовый поиск по комментариям
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Результаты поиска
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  schemas:
+    CreateCommentRequest:
+      type: object
+      required:
+        - author
+        - content
+      properties:
+        parent_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: ID родительского комментария. Если не указан, то создаётся корневой.
+        author:
+          type: string
+          minLength: 1
+          maxLength: 100
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+
+    CommentResponse:
+      type: object
+      required:
+        - id
+        - path
+        - depth
+        - author
+        - content
+        - created_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        path:
+          type: string
+          description: ltree-путь комментария, e.g. "1.5.12"
+        depth:
+          type: integer
+          description: Глубина вложенности
+        author:
+          type: string
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    SubtreeResponse:
+      type: object
+      required:
+        - comments
+        - total
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommentResponse"
+        total:
+          type: integer
+          description: Общее количество корневых комментариев
+
+    SearchResponse:
+      type: object
+      required:
+        - comments
+      properties:
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommentResponse"
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Неверный запрос
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Не найдено
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"

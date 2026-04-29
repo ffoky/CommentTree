@@ -1,0 +1,6 @@
+http:
+  addr: ":8080"
+  gin_mode: "debug"
+
+database:
+  url: ""
